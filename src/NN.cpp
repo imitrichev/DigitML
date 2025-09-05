@@ -4,7 +4,7 @@
 #include <algorithm>
 #include <stdexcept>
 #include <limits> // Добавлено для std::numeric_limits
-#include <cmath> // Добавлено для sqrt
+#include <cmath> // Добавлено для sqrt.
 
 // TODO valarray?
 std::vector<double> operator-(
