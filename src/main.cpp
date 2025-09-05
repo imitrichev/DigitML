@@ -60,7 +60,14 @@ TEST(NeuralNetworkTests, SigmoidFunction_Test) {
 
 TEST(NeuralNetworkTests, SoftmaxFunction_Test) {
     NeuralNetwork n;
-    std::vector<double> input = { 1.0, 2.0, 3.0 };
+    // Create input with correct dimensions: HIDDEN_SIZE + 1 (for bias) = 15 + 1 = 16
+    std::vector<double> input(16);
+    // Set bias to 1.0
+    input[0] = 1.0;
+    // Set hidden layer values
+    for (int i = 1; i < 16; i++) {
+        input[i] = (double)i / 10.0;  // Use varying values for more realistic test
+    }
     std::vector<double> output = n.feed_forward_output(input, n.get_weights2());
     double sum = 0.0;
     for (double val : output) {
