@@ -186,12 +186,17 @@ inline std::vector<double> NeuralNetwork::feed_forward_output(
         const Matrix<double>& weights) const {
     // В выходном слое всегда используем Softmax
     std::vector<double> z = weights * input;
+    
+    // Численная стабильность: вычитаем максимальное значение
+    double max_z = *std::max_element(z.begin(), z.end());
+    
     std::vector<double> exp_z(z.size());
     double sum_exp_z = 0.0;
     for (size_t i = 0; i < z.size(); ++i) {
-        exp_z[i] = exp(z[i]);
+        exp_z[i] = exp(z[i] - max_z);
         sum_exp_z += exp_z[i];
     }
+    
     std::vector<double> result(z.size());
     for (size_t i = 0; i < z.size(); ++i) {
         result[i] = exp_z[i] / sum_exp_z;
