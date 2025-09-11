@@ -6,9 +6,6 @@ FLAGS = $(WARNINGS) -std=c++17
 
 SRC = src/main.cpp
 
-TEST_CXXFLAGS = -fprofile-arcs -ftest-coverage -O0 -g
-TEST_LDFLAGS = -fprofile-arcs -ftest-coverage
-
 sigmoid: 
 	g++ $(FLAGS) -Ofast $(SRC) -I include -o main
 
@@ -17,6 +14,9 @@ bent_identity:
 
 test:
 	g++ $(FLAGS) -DTESTS -Ofast $(SRC) -I include -o main -lgtest
+
+coverage:
+	g++ $(FLAGS) -DTESTS -fprofile-arcs -ftest-coverage -O0 -g $(SRC) -I include -o main -lgtest
 
 all: sigmoid
 
