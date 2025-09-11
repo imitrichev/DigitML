@@ -16,7 +16,7 @@ jobs:
     - name: installation
       run: sudo apt install -y googletest libgtest-dev build-essential gcovr
     - name: compill unit tests
-      run: make test && make CXXFLAGS="--coverage -O0 -g" LDFLAGS="--coverage"
+      run: make test CXXFLAGS="$(TEST_CXXFLAGS)" LDFLAGS="$(TEST_LDFLAGS)"
     - name: run unit tests
       run: ./main
     - name: Generate coverage report
