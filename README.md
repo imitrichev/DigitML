@@ -1,4 +1,5 @@
-# Ярослав Братовников КС-40
+[![C/C++ CI](https://github.com/vhs-s/DigitML/actions/workflows/c-cpp-ci.yml/badge.svg)](https://github.com/vhs-s/DigitML/actions/workflows/c-cpp-ci.yml)
+# Lab1 opp ks-43
 
 # DigitML
 
