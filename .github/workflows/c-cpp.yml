@@ -16,11 +16,11 @@ jobs:
     - name: installation
       run: sudo apt install -y googletest libgtest-dev build-essential gcovr
     - name: compill unit tests
-      run: make test
+      run: make test && make CXXFLAGS="--coverage -O0 -g" LDFLAGS="--coverage"
     - name: run unit tests
       run: ./main
     - name: Generate coverage report
-      run: gcovr -r . --xml-pretty -o coverage.xml
+      run: gcovr -r . --xml-pretty -o coverage.xml --gcov-ignore-parse-errors suspicious_hits.warn_once_per_file
 
     - name: Upload coverage to Codecov
       uses: codecov/codecov-action@v4
