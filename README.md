@@ -1,5 +1,6 @@
 [![C/C++ CI](https://github.com/vhs-s/DigitML/actions/workflows/c-cpp.yml/badge.svg)](https://github.com/vhs-s/DigitML/actions/workflows/c-cpp.yml)
-# Lab1 opp ks-43
+[![Test Coverage](https://codecov.io/gh/vhs-s/DigitML/branch/master/graph/badge.svg)](https://codecov.io/gh/vhs-s/DigitML)
+# Lab1 opp chahalidi ks-43
 
 # DigitML
 
