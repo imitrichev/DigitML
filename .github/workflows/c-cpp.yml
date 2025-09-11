@@ -20,7 +20,7 @@ jobs:
     - name: run unit tests
       run: ./main
     - name: Generate coverage report
-      run: gcovr -r . --xml-pretty -o coverage.xml --gcov-ignore-parse-errors suspicious_hits.warn_once_per_file
+      run: gcovr -r . --xml-pretty -o coverage.xml --gcov-ignore-parse-errors all
 
     - name: Upload coverage to Codecov
       uses: codecov/codecov-action@v4
