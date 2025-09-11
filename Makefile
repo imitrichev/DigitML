@@ -6,6 +6,9 @@ FLAGS = $(WARNINGS) -std=c++17
 
 SRC = src/main.cpp
 
+CXXFLAGS = -fprofile-arcs -ftest-coverage -O0 -g
+LDFLAGS = -fprofile-arcs -ftest-coverage
+
 sigmoid: 
 	g++ $(FLAGS) -Ofast $(SRC) -I include -o main
 
