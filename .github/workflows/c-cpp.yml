@@ -19,3 +19,10 @@ jobs:
       run: make test
     - name: run unit tests
       run: ./main
+    - name: Generate coverage report
+      run: gcovr -r . --xml-pretty -o coverage.xml
+
+    - name: Upload coverage to Codecov
+      uses: codecov/codecov-action@v4
+      with:
+        files: coverage.xml
