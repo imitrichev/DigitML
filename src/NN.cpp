@@ -1,6 +1,9 @@
 
 #include <cstdlib>
 #include <random>
+#include <cassert>
+#include <cmath>
+#include <vector>
 
 // TODO valarray?
 std::vector<double> operator-(
@@ -201,6 +204,24 @@ std::vector<double> NeuralNetwork::sigmoid_prime(const std::vector<double>& x) {
     for (unsigned int i = 0; i < result.size(); i++) {
         const double t = exp(x[i]);
         result[i] = t / ((1 + t) * (1 + t));
+    }
+    return result;
+}
+
+std::vector<double> NeuralNetwork::softsign(const std::vector<double>& x) {
+    std::vector<double> result;
+    for (double val : x) {
+        result.push_back(val / (1.0 + std::abs(val)));
+    }
+    return result;
+}
+
+std::vector<double> NeuralNetwork::softsign_prime(const std::vector<double>& x) {
+    std::vector<double> result;
+    for (double val : x) {
+        double abs_val = std::abs(val);
+        double denom = 1.0 + abs_val;
+        result.push_back(1.0 / (denom * denom));
     }
     return result;
 }
