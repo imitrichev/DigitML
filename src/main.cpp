@@ -1,4 +1,3 @@
-
 #include "dataset.hpp"
 #include "NN.hpp"
 #include "../lib/matrix.h"
@@ -41,8 +40,8 @@ const double calculate_accuracy(const Matrix<unsigned char>& images, const Matri
 NeuralNetwork n;
 
 TEST(FunctionTesting, test_bent_identity) {
-  std::vector<double> t1 = {0};
-  EXPECT_NEAR(n.bent_identity(t1)[0], 0, 1e-4);
+    std::vector<double> t1 = {0};
+    EXPECT_NEAR(n.bent_identity(t1)[0], 0, 1e-4);
 }
 
 TEST(FunctionTesting, test_sigmoid_incr) {  
@@ -51,7 +50,7 @@ TEST(FunctionTesting, test_sigmoid_incr) {
     EXPECT_EQ(n.bent_identity(t1), t2);
 }
 
-TEST(FunctionTesting, test_sigmoid_decr) {
+TEST(FunctionTesting, test_incr_accuracy) {
     Matrix<unsigned char> images_test(0, 0);
     Matrix<unsigned char> labels_test(0, 0);
     load_dataset(images_test, labels_test, "data/t10k-images-idx3-ubyte", "data/t10k-labels-idx1-ubyte");
@@ -68,8 +67,31 @@ TEST(FunctionTesting, test_throw) {
 }
 
 TEST(FunctionTesting, test_sigmoid_comp) {  
-  std::vector<double> t1 = {-10};
-  EXPECT_TRUE(n.sigmoid(t1)>n.bent_identity(t1));
+    std::vector<double> t1 = {-10};
+    EXPECT_TRUE(n.sigmoid(t1)>n.bent_identity(t1));
+}
+
+TEST(FunctionTesting, test_isru_equal) {
+    std::vector<double> t1 = {-1, -2, 0, 5};
+    std::vector<double> t2 = {-0.995, -1.961, 0, 4.472};
+    for(size_t i = 0; i < t1.size(); i++)
+    {
+        EXPECT_NEAR(n.isru(t1)[i], t2[i], 1e-3);
+    }
+}
+
+TEST(FunctionTesting, test_isru_load) {
+    std::vector<double> t1(10000, 4000.5632);
+    std::vector<double> t2(10000, 9.999968);
+    for(size_t i = 0; i < t1.size(); i++)
+    {
+        EXPECT_NEAR(n.isru(t1)[i], t2[i], 1e-3);
+    }
+}
+
+TEST(FunctionTesting, test_isru_special) {
+    std::vector<double> t1;
+    EXPECT_EQ(n.isru(t1).size(), 0);
 }
 
 #endif
@@ -90,25 +112,6 @@ int main(int argc, char **argv) {
 
     NeuralNetwork n;
 
-    // Tests to see that data was read in properly
-    /*for (int i = 0; i < 10; ++i) {
-        Example e;
-        for (int j = 0; j < 28*28; ++j) {
-            e.data[j] = images_train[i][j];
-        }
-        e.label = labels_train[i][0];
-        debug(e);
-        printf("Guess: %d\n", n.compute(e));
-    }
-    for (int i = 0; i < 10; ++i) {
-        Example e;
-        for (int j = 0; j < 28*28; ++j) {
-            e.data[j] = images_test[i][j];
-        }
-        e.label = labels_test[i][0];
-        debug(e);
-        printf("Guess: %d\n", n.compute(e));
-    }*/
     const unsigned int num_iterations = 5;
     n.train(num_iterations, images_train, labels_train);
 
