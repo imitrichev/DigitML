@@ -9,8 +9,7 @@
 std::vector<double> operator-(
         const std::vector<double>& lhs,
         const std::vector<double>& rhs) {
-    assert(lhs.size() == rhs.size(),
-        "std::vector::operator-: Inconsistent size", 2);
+    assert(lhs.size() == rhs.size() && "Inconsistent vector sizes in operator-");
     std::vector<double> result(lhs.size());
     for (unsigned int i = 0; i < lhs.size(); i++)
         result[i] = lhs[i] - rhs[i];
@@ -149,11 +148,7 @@ void NeuralNetwork::compute_gradients_and_cost(
 inline std::vector<double> NeuralNetwork::feed_forward(
         const std::vector<double>& input,
         const Matrix<double>& weights) {
-    #ifdef PERS
-        return bent_identity(weights * input);
-    #else
-        return sigmoid(weights * input);
-    #endif
+    return softsign(weights * input);
 }
 
 Matrix<double> NeuralNetwork::weight_init(double maxWeight, unsigned int rows, unsigned int cols){
@@ -162,7 +157,7 @@ Matrix<double> NeuralNetwork::weight_init(double maxWeight, unsigned int rows, u
     std::uniform_real_distribution<> dist(-maxWeight, maxWeight);
 
     Matrix<double> weights(rows, cols);
-    for (int i = 0; i < weights.rows(); i++)
+    for (unsigned i = 0; i < weights.rows(); i++)
         for (int j = 0; j < weights.cols(); j++)
 	       weights[i][j] = dist(e2);
 
