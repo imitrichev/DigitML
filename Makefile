@@ -6,17 +6,16 @@ FLAGS = $(WARNINGS) -std=c++11
 
 SRC = src/main.cpp
 
-sigmoid: 
-	g++ $(FLAGS) -Ofast $(SRC) -I include -o main
+DigitML:
+	g++ $(FLAGS) -Ofast $(SRC) -I include -o DigitML
 
-bent_identity:
-	g++ $(FLAGS) -DPERS -Ofast $(SRC) -I include -o main
+run: DigitML
+	./DigitML
 
 test:
-	g++ $(FLAGS) -DTESTS -Ofast $(SRC) -I include -o main -lgtest
+	g++ $(FLAGS) -DTESTS -Ofast $(SRC) -I include -o DigitML -lgtest -lpthread
 
-all: sigmoid
+test-run: test
+	./DigitML
 
-debug:
-	g++ $(FLAGS) -DDEBUG $(SRC) -o main
-	./main
+.PHONY: run test-run
