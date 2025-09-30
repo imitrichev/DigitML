@@ -1,4 +1,3 @@
-
 #include <cstdlib>
 #include <random>
 #include <cassert>
@@ -91,8 +90,8 @@ void NeuralNetwork::compute_gradients_and_cost(
     // Cross-entropy cost
     double example_cost = 0.0;
     for (size_t k = 0; k < OUTPUT_SIZE; ++k) {
-        double a2_k = std::max(a2[k], 1e-15);
-        double one_minus_a2_k = std::max(1.0 - a2[k], 1e-15);
+        double a2_k = std::max(std::min(a2[k], 1.0 - 1e-15), 1e-15);
+        double one_minus_a2_k = 1.0 - a2_k;
         example_cost += -y[k] * log(a2_k) - (1 - y[k]) * log(one_minus_a2_k);
     }
     cost += example_cost / m;
@@ -158,7 +157,7 @@ Matrix<double> NeuralNetwork::weight_init(double maxWeight, unsigned int rows, u
 
     Matrix<double> weights(rows, cols);
     for (unsigned i = 0; i < weights.rows(); i++)
-        for (int j = 0; j < weights.cols(); j++)
+        for (unsigned j = 0; j < weights.cols(); j++)
 	       weights[i][j] = dist(e2);
 
     return weights;
@@ -176,7 +175,7 @@ unsigned int NeuralNetwork::compute(const Example& e) {
     last_layer = feed_forward(hidden_layer, weights2);
 
     unsigned int max_val_index = 0;
-    for (int i = 1; i < 10; i++) {
+    for (unsigned i = 1; i < 10; i++) {
 	    if (last_layer[i] > last_layer[max_val_index])
 	       max_val_index = i;
     }
