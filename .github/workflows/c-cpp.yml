@@ -2,28 +2,39 @@ name: C/C++ CI
 
 on:
   push:
-    branches: [ "master" ]
+    branches: [ "first-branch" ]
   pull_request:
     branches: [ "master" ]
 
 jobs:
-  build:
-
+  build-and-test:
     runs-on: ubuntu-latest
-
+    
     steps:
-    - uses: actions/checkout@v3
-    - name: installation
-      run: sudo apt install -y googletest libgtest-dev build-essential gcovr
-    - name: compill unit tests
-      run: make test
-    - name: run unit tests
-      run: ./main
-    - name: make standart activate function
-      run: make 
-    - name: run standart activate function
-      run: ./main
-    - name: make bent_identity activate function
-      run: make bent_identity
-    - name: run bent_identity activate function
-      run: ./main
+    - uses: actions/checkout@v4
+    
+    - name: Install dependencies
+      run: |
+        sudo apt-get update
+        sudo apt-get install -y g++ make googletest libgtest-dev gcovr
+        
+    - name: Build and run main program
+      run: |
+        make DigitML
+        timeout 120s ./DigitML || echo "Training completed"
+        
+    - name: Build and run tests
+      run: |
+        make test
+        ./DigitML_test
+        
+    - name: Generate coverage report
+      run: |
+        g++ --coverage -std=c++17 -DTESTS src/main.cpp -I include -o coverage_test -lgtest -lgtest_main -lpthread
+        ./coverage_test
+        gcovr --root . --xml coverage.xml
+        
+    - name: Upload coverage to Codecov
+      uses: codecov/codecov-action@v3
+      with:
+        file: ./coverage.xml

@@ -1,22 +1,22 @@
-:WARNINGS = -pedantic -Wall -Wextra -Wcast-align -Wcast-qual -Wformat=2\
+WARNINGS = -pedantic -Wall -Wextra -Wcast-align -Wcast-qual -Wformat=2\
  -Winit-self -Wmissing-declarations -Wredundant-decls -Wshadow\
  -Wstrict-overflow=5 -Wswitch-default -Wundef
 
-FLAGS = $(WARNINGS) -std=c++11
+FLAGS = $(WARNINGS) -std=c++17
 
 SRC = src/main.cpp
 
-sigmoid: 
-	g++ $(FLAGS) -Ofast $(SRC) -I include -o main
+# Основная программа
+DigitML:
+	g++ $(FLAGS) -Ofast $(SRC) -I include -o DigitML
 
-bent_identity:
-	g++ $(FLAGS) -DPERS -Ofast $(SRC) -I include -o main
+run: DigitML
+	./DigitML
 
 test:
-	g++ $(FLAGS) -DTESTS -Ofast $(SRC) -I include -o main -lgtest
+	g++ $(FLAGS) -DTESTS -Ofast $(SRC) -I include -o DigitML_test -lgtest -lgtest_main -lpthread
 
-all: sigmoid
+test-run: test
+	./DigitML_test
 
-debug:
-	g++ $(FLAGS) -DDEBUG $(SRC) -o main
-	./main
+.PHONY: run test-run

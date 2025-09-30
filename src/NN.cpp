@@ -1,13 +1,14 @@
-
 #include <cstdlib>
 #include <random>
+#include <cassert>
+#include <cmath>
+#include <vector>
 
 // TODO valarray?
 std::vector<double> operator-(
         const std::vector<double>& lhs,
         const std::vector<double>& rhs) {
-    assert(lhs.size() == rhs.size(),
-        "std::vector::operator-: Inconsistent size", 2);
+    assert(lhs.size() == rhs.size() && "Inconsistent vector sizes in operator-");
     std::vector<double> result(lhs.size());
     for (unsigned int i = 0; i < lhs.size(); i++)
         result[i] = lhs[i] - rhs[i];
@@ -71,39 +72,44 @@ void NeuralNetwork::compute_gradients_and_cost(
     const double lambda = 1.0;
 
     for (unsigned int i = 0; i < m; ++i) {
-        std::vector<double> first_layer(images[i].begin(), images[i].end());
-        // The bias value
-        first_layer.insert(first_layer.begin(), 1.0);
+    // Вход + биас
+    std::vector<double> first_layer(images[i].begin(), images[i].end());
+    first_layer.insert(first_layer.begin(), 1.0);
 
-        std::vector<double> hidden_layer(HIDDEN_SIZE), last_layer(OUTPUT_SIZE);
+    // Прямой проход: z = W * x, a = softsign(z)
+    std::vector<double> z1 = weights1 * first_layer;
+    std::vector<double> a1 = softsign(z1);
+    a1.insert(a1.begin(), 1.0); // биас для скрытого слоя
 
-        hidden_layer = feed_forward(first_layer, weights1);
-        // The bias value
-        hidden_layer.insert(hidden_layer.begin(), 1.0);
+    std::vector<double> z2 = weights2 * a1;
+    std::vector<double> a2 = softsign(z2);
 
-        last_layer = feed_forward(hidden_layer, weights2);
+    // Метка
+    const std::vector<double> y = vectorize_label(labels[i][0]);
 
-        const std::vector<double> vector_outcome = vectorize_label(labels[i][0]);
+    // Cross-entropy cost
+    double example_cost = 0.0;
+    for (size_t k = 0; k < OUTPUT_SIZE; ++k) {
+        double a2_k = std::max(std::min(a2[k], 1.0 - 1e-15), 1e-15);
+        double one_minus_a2_k = 1.0 - a2_k;
+        example_cost += -y[k] * log(a2_k) - (1 - y[k]) * log(one_minus_a2_k);
+    }
+    cost += example_cost / m;
 
-        const std::vector<double> ones(10, 1.0);
-        const double first_part = ((Matrix<double>(vector_outcome) * (double)(-1)).transpose() * log(last_layer))[0];
-        const double second_part = ((Matrix<double>(ones - vector_outcome)).transpose() * log(ones - last_layer))[0];
-        // Octave code: cost += 1/m * (-vector_outcome' * log(last_layer) - (1 - vector_outcome)' * log(1 - last_layer));
-        // unregularized part of the error for this training example
-        cost += 1.0/m * (first_part - second_part);
+    Matrix<double> d3(a2 - y);
 
-        // Backpropagation
-        const Matrix<double> d3(last_layer - vector_outcome);
-        const std::vector<double> ones2(HIDDEN_SIZE + 1, 1);
-        Matrix<double> d2((weights2.transpose() * d3).hadamard(Matrix<double>(hidden_layer)).hadamard(Matrix<double>(ones2 - hidden_layer)));
+    std::vector<double> sig_prime_z1 = softsign_prime(z1);
 
-        gradient_2 += d3 * Matrix<double>(hidden_layer).transpose();
+    Matrix<double> d2_temp = weights2.transpose() * d3;
 
-        // Remove the term in d2 corresponding to the bias node in the hidden layer
-        std::vector<double> d2_vec(HIDDEN_SIZE);
-        for (unsigned int i = 0; i < HIDDEN_SIZE; ++i) d2_vec[i] = d2[i+1][0];
+    std::vector<double> d2_vec(HIDDEN_SIZE);
+    for (unsigned int j = 0; j < HIDDEN_SIZE; ++j) {
+        d2_vec[j] = d2_temp[j + 1][0] * sig_prime_z1[j];
+    }
+    Matrix<double> d2(d2_vec);
 
-        gradient_1 += Matrix<double>(d2_vec) * Matrix<double>(first_layer).transpose();
+    gradient_2 += d3 * Matrix<double>(a1).transpose();
+    gradient_1 += d2 * Matrix<double>(first_layer).transpose();
     }
 
     // Make copies of the weights matrices with the bias weights set to 0 so they're not regularized
@@ -141,11 +147,7 @@ void NeuralNetwork::compute_gradients_and_cost(
 inline std::vector<double> NeuralNetwork::feed_forward(
         const std::vector<double>& input,
         const Matrix<double>& weights) {
-    #ifdef PERS
-        return bent_identity(weights * input);
-    #else
-        return sigmoid(weights * input);
-    #endif
+    return softsign(weights * input);
 }
 
 Matrix<double> NeuralNetwork::weight_init(double maxWeight, unsigned int rows, unsigned int cols){
@@ -154,8 +156,8 @@ Matrix<double> NeuralNetwork::weight_init(double maxWeight, unsigned int rows, u
     std::uniform_real_distribution<> dist(-maxWeight, maxWeight);
 
     Matrix<double> weights(rows, cols);
-    for (int i = 0; i < weights.rows(); i++)
-        for (int j = 0; j < weights.cols(); j++)
+    for (unsigned i = 0; i < weights.rows(); i++)
+        for (unsigned j = 0; j < weights.cols(); j++)
 	       weights[i][j] = dist(e2);
 
     return weights;
@@ -173,7 +175,7 @@ unsigned int NeuralNetwork::compute(const Example& e) {
     last_layer = feed_forward(hidden_layer, weights2);
 
     unsigned int max_val_index = 0;
-    for (int i = 1; i < 10; i++) {
+    for (unsigned i = 1; i < 10; i++) {
 	    if (last_layer[i] > last_layer[max_val_index])
 	       max_val_index = i;
     }
@@ -201,6 +203,24 @@ std::vector<double> NeuralNetwork::sigmoid_prime(const std::vector<double>& x) {
     for (unsigned int i = 0; i < result.size(); i++) {
         const double t = exp(x[i]);
         result[i] = t / ((1 + t) * (1 + t));
+    }
+    return result;
+}
+
+std::vector<double> NeuralNetwork::softsign(const std::vector<double>& x) {
+    std::vector<double> result;
+    for (double val : x) {
+        result.push_back(val / (1.0 + std::abs(val)));
+    }
+    return result;
+}
+
+std::vector<double> NeuralNetwork::softsign_prime(const std::vector<double>& x) {
+    std::vector<double> result;
+    for (double val : x) {
+        double abs_val = std::abs(val);
+        double denom = 1.0 + abs_val;
+        result.push_back(1.0 / (denom * denom));
     }
     return result;
 }
