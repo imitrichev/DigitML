@@ -72,6 +72,26 @@ TEST(FunctionTesting, test_sigmoid_comp) {
   EXPECT_TRUE(n.sigmoid(t1)>n.bent_identity(t1));
 }
 
+// Тест Leaky ReLU
+TEST(FunctionTesting, test_leaky_relu) {
+    std::vector<double> in = { -2.0, 0.0, 3.0 };
+    auto out = n.leaky_relu(in);
+    EXPECT_NEAR(out[0], -0.02, 1e-6);
+    EXPECT_NEAR(out[1],  0.00, 1e-6);
+    EXPECT_NEAR(out[2],  3.00, 1e-6);
+}
+
+// Тест производной Leaky ReLU
+TEST(FunctionTesting, test_leaky_relu_prime) {
+    std::vector<double> in = { -2.0, 0.0, 3.0 };
+    auto d = n.leaky_relu_prime(in);
+    EXPECT_NEAR(d[0], 0.01, 1e-6);
+    EXPECT_NEAR(d[1], 1.00, 1e-6);
+    EXPECT_NEAR(d[2], 1.00, 1e-6);
+}
+
+
+
 #endif
 
 int main(int argc, char **argv) {

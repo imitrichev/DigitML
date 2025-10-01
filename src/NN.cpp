@@ -92,10 +92,23 @@ void NeuralNetwork::compute_gradients_and_cost(
         // unregularized part of the error for this training example
         cost += 1.0/m * (first_part - second_part);
 
-        // Backpropagation
+		// Backpropagation
         const Matrix<double> d3(last_layer - vector_outcome);
+
+		#ifdef LEAKY_RELU
+        Matrix<double> d2 = (weights2.transpose() * d3)
+         .hadamard(Matrix<double>(leaky_relu_prime(hidden_layer)));
+		#elif defined RELU
+        Matrix<double> d2 = (weights2.transpose() * d3)
+         .hadamard(Matrix<double>(relu_prime(hidden_layer)));
+		#else
         const std::vector<double> ones2(HIDDEN_SIZE + 1, 1);
-        Matrix<double> d2((weights2.transpose() * d3).hadamard(Matrix<double>(hidden_layer)).hadamard(Matrix<double>(ones2 - hidden_layer)));
+        Matrix<double> d2 = (weights2.transpose() * d3)
+         .hadamard(Matrix<double>(hidden_layer))
+         .hadamard(Matrix<double>(ones2 - hidden_layer));
+		#endif
+
+		
 
         gradient_2 += d3 * Matrix<double>(hidden_layer).transpose();
 
@@ -138,15 +151,17 @@ void NeuralNetwork::compute_gradients_and_cost(
     cost += lambda/(2*m) * regularizationCost;
 }
 
-inline std::vector<double> NeuralNetwork::feed_forward(
-        const std::vector<double>& input,
-        const Matrix<double>& weights) {
+ inline std::vector<double> NeuralNetwork::feed_forward(
+         const std::vector<double>& input,
+         const Matrix<double>& weights) {
     #ifdef PERS
         return bent_identity(weights * input);
+    #elif defined LEAKY_RELU
+        return leaky_relu(weights * input);
     #else
         return sigmoid(weights * input);
     #endif
-}
+ }
 
 Matrix<double> NeuralNetwork::weight_init(double maxWeight, unsigned int rows, unsigned int cols){
     std::random_device rd;
@@ -204,3 +219,25 @@ std::vector<double> NeuralNetwork::sigmoid_prime(const std::vector<double>& x) {
     }
     return result;
 }
+
+
+// Функция Leaky ReLU
+std::vector<double> NeuralNetwork::leaky_relu(const std::vector<double>& x) const {
+    const double alpha = 0.01;
+    std::vector<double> result(x.size());
+    for (unsigned int i = 0; i < x.size(); ++i) {
+        result[i] = (x[i] >= 0.0) ? x[i] : alpha * x[i];
+    }
+    return result;
+}
+
+// Производная Leaky ReLU
+std::vector<double> NeuralNetwork::leaky_relu_prime(const std::vector<double>& x) const {
+    const double alpha = 0.01;
+    std::vector<double> result(x.size());
+    for (unsigned int i = 0; i < x.size(); ++i) {
+        result[i] = (x[i] >= 0.0) ? 1.0 : alpha;
+    }
+    return result;
+}
+
