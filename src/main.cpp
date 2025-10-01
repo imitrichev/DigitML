@@ -34,11 +34,36 @@ const double calculate_accuracy(const Matrix<unsigned char>& images, const Matri
 
   return accuracy;
 }
-
+NeuralNetwork n;
 #ifdef TESTS
 #include <gtest/gtest.h>
 
-NeuralNetwork n;
+    TEST(TanhTest, ZeroInput) {
+        std::vector<double> result = n.tanh({ 0.0 });
+        EXPECT_NEAR(result[0], 0.0, 1e-9);
+    }
+
+    TEST(TanhTest, PositiveInput) {
+        std::vector<double> result = n.tanh({ 1.0 });
+        EXPECT_NEAR(result[0], std::tanh(1.0), 1e-9);
+    }
+
+    TEST(TanhTest, NegativeInput) {
+        std::vector<double> result = n.tanh({ -1.0 });
+        EXPECT_NEAR(result[0], std::tanh(-1.0), 1e-9);
+    }
+
+    TEST(TanhTest, LargeValues) {
+        std::vector<double> result = n.tanh({ 5.0 });
+        EXPECT_NEAR(result[0], 0.9999092, 1e-7);
+    }
+
+    TEST(TanhTest, MultipleValues) {
+        std::vector<double> result = n.tanh({ -2.0, 0.0, 2.0 });
+        EXPECT_NEAR(result[0], std::tanh(-2.0), 1e-9);
+        EXPECT_NEAR(result[1], 0.0, 1e-9);
+        EXPECT_NEAR(result[2], std::tanh(2.0), 1e-9);
+    }
 
 TEST(FunctionTesting, test_bent_identity) {
   std::vector<double> t1 = {0};
@@ -75,6 +100,23 @@ TEST(FunctionTesting, test_sigmoid_comp) {
 #endif
 
 int main(int argc, char **argv) {
+    std::cout << "Choose activation function (1 - Sigmoid, 2 - Tanh): ";
+    int choice;
+    std::cin >> choice;
+
+    if (choice == 2) {
+    #define USE_TANH
+        std::cout << "Using Tanh activation function" << std::endl;
+    }
+    else {
+        std::cout << "Using Sigmoid activation function" << std::endl;
+    }
+
+    #ifdef TEST_TANH
+    run_tanh_tests(); // Çàïóñê âàøèõ òåñòîâ
+    return 0;
+    #endif
+
     #ifdef TEST
         ::testing::InitGoogleTest(&argc, argv);
         return RUN_ALL_TESTS();
@@ -87,36 +129,29 @@ int main(int argc, char **argv) {
     Matrix<unsigned char> images_test(0, 0);
     Matrix<unsigned char> labels_test(0, 0);
     load_dataset(images_test, labels_test, "data/t10k-images-idx3-ubyte", "data/t10k-labels-idx1-ubyte");
-
-    NeuralNetwork n;
-
-    // Tests to see that data was read in properly
-    /*for (int i = 0; i < 10; ++i) {
-        Example e;
-        for (int j = 0; j < 28*28; ++j) {
-            e.data[j] = images_train[i][j];
-        }
-        e.label = labels_train[i][0];
-        debug(e);
-        printf("Guess: %d\n", n.compute(e));
-    }
-    for (int i = 0; i < 10; ++i) {
-        Example e;
-        for (int j = 0; j < 28*28; ++j) {
-            e.data[j] = images_test[i][j];
-        }
-        e.label = labels_test[i][0];
-        debug(e);
-        printf("Guess: %d\n", n.compute(e));
-    }*/
-    const unsigned int num_iterations = 5;
-    n.train(num_iterations, images_train, labels_train);
-
-    const double accuracy_train = calculate_accuracy(images_train, labels_train, n);
-    const double accuracy_test = calculate_accuracy(images_test, labels_test, n);
-
-    printf("Accuracy on training data: %f\n", accuracy_train);
-    printf("Accuracy on test data: %f\n", accuracy_test);
-
     return 0;
+        // comparison of tanh ang sigmoid
+    std::cout << "\n=== COMPARING SIGMOID vs TANH ===" << std::endl;
+    
+    const unsigned int num_iterations = 5;
+    
+    // test 1: sigmoid
+    std::cout << "Testing Sigmoid..." << std::endl;
+    NeuralNetwork nn_sigmoid;
+    nn_sigmoid.train(num_iterations, images_train, labels_train);
+    double accuracy_sigmoid = calculate_accuracy(images_test, labels_test, nn_sigmoid);
+
+    // test 2: Tanh
+    std::cout << "Testing Tanh..." << std::endl;
+    #define USE_TANH
+    NeuralNetwork nn_tanh;
+    nn_tanh.train(num_iterations, images_train, labels_train);
+    double accuracy_tanh = calculate_accuracy(images_test, labels_test, nn_tanh);
+    #undef USE_TANH
+
+    // results
+    std::cout << "\n=== RESULTS ===" << std::endl;
+    std::cout << "Sigmoid accuracy: " << accuracy_sigmoid * 100 << "%" << std::endl;
+    std::cout << "Tanh accuracy: " << accuracy_tanh * 100 << "%" << std::endl;
+    std::cout << "Difference: " << (accuracy_tanh - accuracy_sigmoid) * 100 << "%" << std::endl;
 }

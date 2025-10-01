@@ -9,6 +9,8 @@
 #include "../lib/matrix.h"
 #include "dataset.hpp"
 #include <cmath>
+#include <vector>
+#include <cassert>
 
 class NeuralNetwork {
     private:
@@ -39,10 +41,9 @@ class NeuralNetwork {
         unsigned int compute(const Example& e);
 
         std::vector<double> sigmoid(const std::vector<double>& x);
+        std::vector<double> tanh(const std::vector<double>& x);
         std::vector<double> bent_identity(const std::vector<double>& x);
         std::vector<double> sigmoid_prime(const std::vector<double>& x);
 };
-
-#include "NN.cpp"
 
 #endif

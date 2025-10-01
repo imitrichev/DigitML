@@ -1,13 +1,16 @@
-
-#include <cstdlib>
+#include "NN.hpp"
+#include "../lib/matrix.h"
+#include <cassert>
 #include <random>
+#include <cmath>
+#include <vector>
+#include <iostream>
 
 // TODO valarray?
 std::vector<double> operator-(
         const std::vector<double>& lhs,
         const std::vector<double>& rhs) {
-    assert(lhs.size() == rhs.size(),
-        "std::vector::operator-: Inconsistent size", 2);
+    assert(lhs.size() == rhs.size());
     std::vector<double> result(lhs.size());
     for (unsigned int i = 0; i < lhs.size(); i++)
         result[i] = lhs[i] - rhs[i];
@@ -141,10 +144,12 @@ void NeuralNetwork::compute_gradients_and_cost(
 inline std::vector<double> NeuralNetwork::feed_forward(
         const std::vector<double>& input,
         const Matrix<double>& weights) {
-    #ifdef PERS
+    #ifdef USE_TANH
+        return tanh(weights * input); // Èñïîëüçóåì tanh
+    #elif defined(PERS)
         return bent_identity(weights * input);
     #else
-        return sigmoid(weights * input);
+        return sigmoid(weights * input); // Ïî óìîë÷àíèþ ñèãìîèäà
     #endif
 }
 
@@ -193,6 +198,13 @@ std::vector<double> NeuralNetwork::bent_identity(const std::vector<double>& x) {
     std::vector<double> result(x.size());
     for (unsigned int i = 0; i < x.size(); i++)
         result[i] = (sqrt(pow(x[i], 2) + 1) - 1) / 2 + x[i];
+    return result;
+}
+
+std::vector<double> NeuralNetwork::tanh(const std::vector<double>& x) {
+    std::vector<double> result(x.size());
+    for (unsigned int i = 0; i < x.size(); i++)
+        result[i] = std::tanh(x[i]);
     return result;
 }
 
