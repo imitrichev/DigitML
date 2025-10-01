@@ -2,7 +2,7 @@
  -Winit-self -Wmissing-declarations -Wredundant-decls -Wshadow\
  -Wstrict-overflow=5 -Wswitch-default -Wundef
 
-FLAGS = $(WARNINGS) -std=c++11
+FLAGS = $(WARNINGS) -std=c++17
 
 SRC = src/main.cpp
 
@@ -14,6 +14,9 @@ bent_identity:
 
 test:
 	g++ $(FLAGS) -DTESTS -Ofast $(SRC) -I include -o main -lgtest
+
+coverage:
+	g++ $(FLAGS) -DTESTS -fprofile-arcs -ftest-coverage -O0 -g $(SRC) -I include -o main -lgtest
 
 all: sigmoid
 
